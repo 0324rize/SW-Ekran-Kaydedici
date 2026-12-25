@@ -6,10 +6,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -o proje.zip
+      - name: Anahtar
+        env:
+          KEY_B64: ${{ secrets.KEY_B64 }}
+        run: |
+          test -n "$KEY_B64" || { echo "KEY_B64 secret eksik"; exit 1; }
+          echo "$KEY_B64" | base64 -d > release.p12
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.9' }
-      - run: gradle assembleDebug
+        with: { gradle-version: '8.11.1' }
+      - name: Derle
+        env:
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+        run: gradle assembleRelease bundleRelease
       - uses: actions/upload-artifact@v4
-        with: { name: SW-Ekran-Kaydedici, path: build/outputs/apk/debug/*.apk }
+        with: { name: SW-Ekran-Kaydedici-APK, path: build/outputs/apk/release/*.apk }
+      - uses: actions/upload-artifact@v4
+        with: { name: SW-Ekran-Kaydedici-PlayStore, path: build/outputs/bundle/release/*.aab }
